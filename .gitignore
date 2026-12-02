@@ -1,0 +1,10 @@
+.env
+credentials/*.json
+__pycache__/
+*.pyc
+output/*
+!output/.gitkeep
+data/cache/*
+!data/cache/.gitkeep
+data/db.json
+ini tempat membangun aplikasi.txt
