@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortoMantap — Platform Kesiapan Magang & Portofolio PENS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Liquid Glass Cursor Tooltip (AnimeLab signature) -->
+  <div id="glass-tooltip" class="glass-tooltip hidden" aria-hidden="true">
+    <div class="glass-tooltip-box">
+      <div class="glass-reflection-1"></div>
+      <div class="glass-reflection-2"></div>
+      <div class="glass-tooltip-content">
+        <svg class="icon-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+        <p id="glass-tooltip-text">AI akan wawancara kamu satu per satu lalu otomatis menyusun portofolio standar industri</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- White Top Zone: Navbar + Hero -->
+  <div class="hero-wrapper">
+    <!-- Ambient Floating Pastel Orbs -->
+    <div class="ambient-orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+    </div>
+
+    <!-- Subtle Floating Sparkles -->
+    <div class="hero-sparkles" aria-hidden="true">
+      <svg class="sparkle-svg sp-1" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+      </svg>
+      <svg class="sparkle-svg sp-2" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+      </svg>
+      <svg class="sparkle-svg sp-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="12" cy="12" r="7" />
+      </svg>
+    </div>
+
+    <nav class="navbar">
+      <div class="nav-inner">
+        <a href="#beranda" class="brand-logo" data-view="beranda">
+          <span class="brand-dark">Porto</span><span class="brand-coral">Mantap</span>
+        </a>
+
+        <div class="nav-links" id="nav-links">
+          <button class="nav-link active" data-view="beranda">Beranda</button>
+          <button class="nav-link" data-view="katalog">Katalog Skill</button>
+          <button class="nav-link" data-view="proyek">Proyek Sem 1–5</button>
+          <button class="nav-link" data-view="tracker">Deadline &amp; Tracker</button>
+          <button class="nav-link" data-view="portofolio">AI Portofolio</button>
+        </div>
+
+        <div class="nav-actions">
+          <button id="btn-nav-search" class="icon-btn" title="Cari kursus skill">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M12.5 11H11.71L11.43 10.73C12.41 9.59 13 8.11 13 6.5C13 2.91 10.09 0 6.5 0C2.91 0 0 2.91 0 6.5C0 10.09 2.91 13 6.5 13C8.11 13 9.59 12.41 10.73 11.43L11 11.71V12.5L16 17.49L17.49 16L12.5 11ZM6.5 11C4.01 11 2 8.99 2 6.5C2 4.01 4.01 2 6.5 2C8.99 2 11 4.01 11 6.5C11 8.99 8.99 11 6.5 11Z" fill="#1E1E1E" />
+            </svg>
+          </button>
+
+          <!-- Color Grading Switcher -->
+          <div class="theme-switcher" role="group" aria-label="Pilih tema warna">
+            <button type="button" class="theme-dot active" data-theme="sakura" title="Sakura Coral"></button>
+            <button type="button" class="theme-dot" data-theme="lavender" title="Dreamy Lavender"></button>
+            <button type="button" class="theme-dot" data-theme="matcha" title="Mint Matcha"></button>
+            <button type="button" class="theme-dot" data-theme="sky" title="Cotton Sky"></button>
+            <button type="button" class="theme-dot" data-theme="peach" title="Peach Cream"></button>
+          </div>
+
+          <button id="btn-db-status" class="db-pill" title="Pengaturan &amp; Sinkronisasi Google Sheets">
+            <span class="db-dot"></span>
+            <span id="db-pill-label">Sheets DB</span>
+          </button>
+
+          <button id="btn-mobile-menu" class="mobile-toggle" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div id="mobile-drawer" class="mobile-drawer hidden">
+        <button class="mobile-nav-link" data-view="beranda">Beranda</button>
+        <button class="mobile-nav-link" data-view="katalog">Katalog Skill</button>
+        <button class="mobile-nav-link" data-view="proyek">Proyek Sem 1–5</button>
+        <button class="mobile-nav-link" data-view="tracker">Deadline &amp; Tracker</button>
+        <button class="mobile-nav-link" data-view="portofolio">AI Portofolio</button>
+        <div class="mobile-theme-row">
+          <span class="muted-text">Tema Warna:</span>
+          <div class="theme-switcher" role="group" aria-label="Pilih tema warna">
+            <button type="button" class="theme-dot active" data-theme="sakura" title="Sakura Coral"></button>
+            <button type="button" class="theme-dot" data-theme="lavender" title="Dreamy Lavender"></button>
+            <button type="button" class="theme-dot" data-theme="matcha" title="Mint Matcha"></button>
+            <button type="button" class="theme-dot" data-theme="sky" title="Cotton Sky"></button>
+            <button type="button" class="theme-dot" data-theme="peach" title="Peach Cream"></button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero-section" class="hero-section">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="hero-kicker">PENS Semester 5 • Internship Readiness Platform</div>
+          <h1 class="hero-title">
+            <span class="text-dark">Mau magang tanpa panik? Susun portofolio &amp; skill kamu, yuk tekan tombol </span>
+            <span class="text-coral">mulai...</span>
+          </h1>
+          <p class="hero-subtitle">
+            Kumpulkan proyek praktikum semester 1–5, temukan kursus yang sesuai target industrimu, pantau deadline magang, dan generate CV profesional berbasis AI dalam satu tempat.
+          </p>
+
+          <div class="hero-cta-row">
+            <div class="dot-grid dot-grid-cta" aria-hidden="true"></div>
+            <button id="btn-hero-start" class="btn-coral-hero">MULAI WAWANCARA AI</button>
+            <button id="btn-hero-explore" class="btn-link-coral">Eksplor Kursus Sendiri!</button>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="dot-grid dot-grid-hero" aria-hidden="true"></div>
+          <div class="readiness-float-wrap">
+            <div class="float-chip float-chip-1" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+              </svg>
+              <span>AI Ready</span>
+            </div>
+            <div class="float-chip float-chip-2" aria-hidden="true">
+              <span class="chip-pulse-dot"></span>
+              <span>Google Sheets Sync</span>
+            </div>
+            <div class="readiness-card">
+              <div class="readiness-top">
+                <div class="ring-wrap">
+                  <svg class="progress-ring" viewBox="0 0 110 110">
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color: var(--accent)" />
+                        <stop offset="100%" style="stop-color: var(--accent-2)" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="ring-bg" cx="55" cy="55" r="46" />
+                    <circle id="hero-ring-fg" class="ring-fg" cx="55" cy="55" r="46" />
+                  </svg>
+                  <div class="ring-center">
+                    <span id="hero-readiness-pct">0%</span>
+                    <small>Siap</small>
+                  </div>
+                </div>
+                <div class="readiness-meta">
+                  <span class="meta-label">Kesiapan Magang Kamu</span>
+                  <label class="industry-select-label" for="hero-industry-select">Target Industri</label>
+                  <select id="hero-industry-select" class="industry-select"></select>
+                </div>
+              </div>
+
+              <div class="readiness-stats">
+                <button class="stat-tile" data-view="katalog">
+                  <strong id="stat-courses">96</strong>
+                  <span>Kursus Skill</span>
+                </button>
+                <button class="stat-tile" data-view="proyek">
+                  <strong id="stat-projects">0</strong>
+                  <span>Proyek Sem 1–5</span>
+                </button>
+                <button class="stat-tile" data-view="tracker">
+                  <strong id="stat-deadline">—</strong>
+                  <span>Deadline Terdekat</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Soft Blush Lower Sheet (AnimeLab signature pink wave) -->
+  <main id="blush-sheet" class="blush-sheet">
+    <div class="blush-overlay" aria-hidden="true"></div>
+    <div class="blush-content">
+
+      <!-- VIEW 1: BERANDA -->
+      <div id="view-beranda" class="view-pane active">
+        <div class="container">
+          <div class="beranda-filter-bar">
+            <span class="filter-label">Fokus Industri:</span>
+            <div id="beranda-industry-pills" class="pill-group"></div>
+          </div>
+
+          <!-- Carousel 1: Rekomendasi Untuk Industrimu -->
+          <section class="carousel-section">
+            <div class="section-head">
+              <h2 class="section-pill" id="home-ind-title">Rekomendasi Untuk Industrimu</h2>
+              <button class="btn-see-all" data-view="katalog">Lihat Semua Katalog &rarr;</button>
+            </div>
+            <div class="carousel-wrap">
+              <button class="carousel-arrow left" data-target="carousel-industry" aria-label="Geser kiri">&lsaquo;</button>
+              <div id="carousel-industry" class="carousel-track scrollbar-hide"></div>
+              <button class="carousel-arrow right" data-target="carousel-industry" aria-label="Geser kanan">&rsaquo;</button>
+              <div class="carousel-fade" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- Carousel 2: Kursus Gratis Populer -->
+          <section class="carousel-section">
+            <div class="section-head">
+              <h2 class="section-pill">Kursus Gratis Populer</h2>
+              <button class="btn-see-all" data-view="katalog">Filter Gratis &rarr;</button>
+            </div>
+            <div class="carousel-wrap">
+              <button class="carousel-arrow left" data-target="carousel-free" aria-label="Geser kiri">&lsaquo;</button>
+              <div id="carousel-free" class="carousel-track scrollbar-hide"></div>
+              <button class="carousel-arrow right" data-target="carousel-free" aria-label="Geser kanan">&rsaquo;</button>
+              <div class="carousel-fade" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- Carousel 3: Proyek Semester 1-5 Kamu -->
+          <section class="carousel-section">
+            <div class="section-head">
+              <h2 class="section-pill">Proyek Semester 1–5 Kamu</h2>
+              <div class="head-actions">
+                <button id="btn-home-add-project" class="btn-outline-coral">+ Tambah Proyek</button>
+                <button class="btn-see-all" data-view="proyek">Kelola Semua &rarr;</button>
+              </div>
+            </div>
+            <div class="carousel-wrap">
+              <div id="carousel-projects" class="carousel-track scrollbar-hide"></div>
+              <div class="carousel-fade" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- Summary Tracker Card on Home -->
+          <section class="home-tracker-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3 class="section-pill sm">Deadline Terdekat</h3>
+                <button class="btn-see-all" data-view="tracker">Buka Tracker &rarr;</button>
+              </div>
+              <div id="home-deadlines-list" class="compact-list"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3 class="section-pill sm">Progress Checklist</h3>
+                <button class="btn-see-all" data-view="tracker">Atur Checklist &rarr;</button>
+              </div>
+              <div id="home-checklist-preview" class="compact-list"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 2: KATALOG SKILL -->
+      <div id="view-katalog" class="view-pane">
+        <div class="container">
+          <div class="workspace-header">
+            <div>
+              <h2 class="section-pill">Katalog Pelatihan &amp; Kursus Skill</h2>
+              <p class="workspace-desc">Temukan kursus yang sesuai target industrimu, minta AI Mentor memetakan skill gap, atau scrape kursus baru dari Class Central.</p>
+            </div>
+            <div class="workspace-actions">
+              <button id="btn-ai-recommend" class="btn-coral">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z" />
+                </svg>
+                AI Rekomendasi Skill
+              </button>
+              <button id="btn-open-scraper" class="btn-outline-coral">Scrape Kursus Baru</button>
+            </div>
+          </div>
+
+          <!-- AI Study Plan Box (shown after AI Recommend) -->
+          <div id="ai-recommend-box" class="ai-banner hidden">
+            <div class="ai-banner-head">
+              <strong>Rekomendasi AI Mentor</strong>
+              <button id="btn-close-ai-rec" class="close-x" aria-label="Tutup">&times;</button>
+            </div>
+            <p id="ai-study-plan"></p>
+            <div id="ai-skill-gaps" class="tag-list"></div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div class="filter-panel">
+            <div class="filter-row">
+              <input id="course-search" type="search" class="input-field search-input" placeholder="Cari kursus, topik, atau platform (mis. Python, Web, AI)..." />
+              <select id="course-provider" class="input-field select-sm">
+                <option value="Semua">Semua Platform</option>
+              </select>
+              <select id="course-sort" class="input-field select-sm">
+                <option value="rating">Urut: Rating Tertinggi</option>
+                <option value="reviews">Urut: Paling Banyak Review</option>
+                <option value="saved">Urut: Disimpan / Selesai</option>
+                <option value="name">Urut: Nama A–Z</option>
+              </select>
+              <label class="checkbox-pill">
+                <input id="course-free-only" type="checkbox" />
+                <span>Gratis Saja</span>
+              </label>
+            </div>
+            <div id="katalog-industry-pills" class="pill-group mt-8"></div>
+          </div>
+
+          <div class="catalog-meta">
+            <span id="catalog-count">Menampilkan 0 kursus</span>
+          </div>
+          <div id="catalog-grid" class="course-grid"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: PROYEK SEM 1-5 -->
+      <div id="view-proyek" class="view-pane">
+        <div class="container">
+          <div class="workspace-header">
+            <div>
+              <h2 class="section-pill">Koleksi Proyek Semester 1–5</h2>
+              <p class="workspace-desc">Standarisasi catatan proyek praktikum dari berbagai semester menjadi format portofolio siap pakai.</p>
+            </div>
+            <div class="workspace-actions">
+              <button id="btn-sync-projects-porto" class="btn-outline-coral">Sinkronkan ke Portofolio</button>
+              <button id="btn-add-project" class="btn-coral">+ Tambah Proyek</button>
+            </div>
+          </div>
+
+          <div class="pill-group mb-16" id="semester-pills">
+            <button class="pill active" data-sem="all">Semua Semester</button>
+            <button class="pill" data-sem="1">Semester 1</button>
+            <button class="pill" data-sem="2">Semester 2</button>
+            <button class="pill" data-sem="3">Semester 3</button>
+            <button class="pill" data-sem="4">Semester 4</button>
+            <button class="pill" data-sem="5">Semester 5</button>
+          </div>
+
+          <div id="projects-grid" class="projects-grid"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: DEADLINE & TRACKER -->
+      <div id="view-tracker" class="view-pane">
+        <div class="container">
+          <div class="workspace-header">
+            <div>
+              <h2 class="section-pill">Pengingat Deadline &amp; Tracker Kesiapan</h2>
+              <p class="workspace-desc">Pantau batas waktu pengajuan magang dan progres kelengkapan berkas, CV, serta skill.</p>
+            </div>
+            <div class="workspace-actions">
+              <button id="btn-add-deadline" class="btn-coral">+ Tambah Deadline</button>
+            </div>
+          </div>
+
+          <div id="urgent-alert-banner" class="alert-banner hidden"></div>
+
+          <div class="panel-card mb-20">
+            <div class="progress-summary-row">
+              <div>
+                <strong>Total Skor Kesiapan Magang</strong>
+                <p id="tracker-breakdown" class="muted-text"></p>
+              </div>
+              <span id="tracker-overall-badge" class="badge-coral-lg">0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div id="tracker-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="tracker-columns">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Jadwal Deadline Magang</h3>
+              </div>
+              <div id="deadlines-list" class="stack-list"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Checklist Kesiapan</h3>
+              </div>
+              <form id="form-add-checklist" class="inline-form mb-12">
+                <input id="chk-new-title" type="text" class="input-field" placeholder="Tambah item checklist baru..." required />
+                <select id="chk-new-cat" class="input-field select-xs">
+                  <option value="Portofolio">Portofolio</option>
+                  <option value="CV &amp; Resume">CV &amp; Resume</option>
+                  <option value="Skill Teknis">Skill Teknis</option>
+                  <option value="Administrasi PENS">Administrasi PENS</option>
+                </select>
+                <button type="submit" class="btn-coral">Tambah</button>
+              </form>
+              <div id="checklist-groups" class="stack-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 5: AI PORTOFOLIO -->
+      <div id="view-portofolio" class="view-pane">
+        <div class="container">
+          <div class="workspace-header">
+            <div>
+              <h2 class="section-pill">Generator Portofolio &amp; CV AI</h2>
+              <p class="workspace-desc">Wawancara interaktif dengan AI atau edit langsung form JSON Resume, lalu cetak PDF standar profesional.</p>
+            </div>
+            <div class="inner-tabs">
+              <button class="inner-tab active" data-ptab="wawancara">Wawancara AI</button>
+              <button class="inner-tab" data-ptab="editor">Editor Form</button>
+              <button class="inner-tab" data-ptab="preview">Preview &amp; Cetak</button>
+            </div>
+          </div>
+
+          <!-- Inner Tab 1: Wawancara AI -->
+          <div id="ptab-wawancara" class="ptab-pane active">
+            <div class="panel-card chat-shell">
+              <div id="interview-stepper" class="stepper"></div>
+              <div id="chat-messages" class="chat-messages">
+                <div class="chat-empty">
+                  <p>Klik <strong>Mulai Wawancara</strong> agar AI menanyakan data pribadi, pengalaman kerja/organisasi, pendidikan, proyek, dan skill satu per satu tanpa mengarang fakta.</p>
+                  <button id="btn-iv-start" class="btn-coral">Mulai Wawancara Sekarang</button>
+                </div>
+              </div>
+              <form id="chat-form" class="chat-input-bar">
+                <input id="chat-input" type="text" class="input-field" placeholder="Ketik jawabanmu di sini..." disabled />
+                <button id="btn-iv-send" type="submit" class="btn-coral" disabled>Kirim</button>
+                <button id="btn-iv-skip" type="button" class="btn-outline-coral" disabled>Lewati</button>
+                <button id="btn-iv-finish" type="button" class="btn-outline-dark" disabled>Selesai &amp; Isi Form</button>
+                <button id="btn-iv-restart" type="button" class="btn-ghost">Ulang</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Inner Tab 2: Editor Form -->
+          <div id="ptab-editor" class="ptab-pane">
+            <div class="editor-toolbar">
+              <button id="btn-save-portfolio" class="btn-coral">Simpan Draft Portofolio</button>
+              <button id="btn-pull-projects-to-form" class="btn-outline-coral">Tarik Proyek Sem 1–5</button>
+              <button id="btn-goto-preview" class="btn-outline-dark">Lihat Preview &amp; Cetak &rarr;</button>
+            </div>
+
+            <div class="editor-grid">
+              <!-- Left Column: Info Dasar + Profil Sosial -->
+              <div class="editor-col">
+                <div class="panel-card mb-16">
+                  <h3>Info Dasar</h3>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label>Nama Lengkap</label>
+                      <input data-basics="name" type="text" class="input-field" placeholder="cth. Budi Santoso" />
+                    </div>
+                    <div class="field-group">
+                      <label>Jabatan / Bidang Profesional</label>
+                      <input data-basics="label" type="text" class="input-field" placeholder="cth. Embedded Systems Engineer" />
+                    </div>
+                    <div class="field-group">
+                      <label>Email</label>
+                      <input data-basics="email" type="email" class="input-field" placeholder="budi@pens.ac.id" />
+                    </div>
+                    <div class="field-group">
+                      <label>No. Telepon</label>
+                      <input data-basics="phone" type="text" class="input-field" placeholder="+62 812..." />
+                    </div>
+                    <div class="field-group">
+                      <label>Website / Portfolio URL</label>
+                      <input data-basics="url" type="url" class="input-field" placeholder="https://github.com/..." />
+                    </div>
+                    <div class="field-group">
+                      <label>Kota</label>
+                      <input data-loc="city" type="text" class="input-field" placeholder="Surabaya" />
+                    </div>
+                    <div class="field-group">
+                      <label>Provinsi</label>
+                      <input data-loc="region" type="text" class="input-field" placeholder="Jawa Timur" />
+                    </div>
+                    <div class="field-group">
+                      <label>Kode Negara</label>
+                      <input data-loc="countryCode" type="text" class="input-field" placeholder="ID" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-card">
+                  <h3>Profil Sosial</h3>
+                  <div id="profiles-editor" class="stack-list"></div>
+                </div>
+              </div>
+
+              <!-- Right Column: Summary -->
+              <div class="editor-col">
+                <div class="panel-card h-full flex-col">
+                  <div class="panel-head">
+                    <h3>Summary / Ringkasan Profil</h3>
+                    <button id="btn-ai-summary" class="btn-outline-coral sm">AI: Buat Summary</button>
+                  </div>
+                  <textarea id="ed-summary" class="input-field summary-area" placeholder="Ringkasan profil profesional dalam 2-4 kalimat..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Work -->
+            <div class="panel-card mt-16">
+              <div class="panel-head">
+                <h3>Pengalaman Kerja / Magang / Organisasi</h3>
+                <div class="head-actions">
+                  <button id="btn-ai-work-hl" class="btn-outline-coral sm">AI: Generate Highlights</button>
+                  <button id="btn-add-work" class="btn-coral sm">+ Tambah Pengalaman</button>
+                </div>
+              </div>
+              <div id="work-editor" class="stack-list"></div>
+            </div>
+
+            <!-- Education -->
+            <div class="panel-card mt-16">
+              <div class="panel-head">
+                <h3>Pendidikan</h3>
+                <button id="btn-add-edu" class="btn-coral sm">+ Tambah Pendidikan</button>
+              </div>
+              <div id="edu-editor" class="stack-list"></div>
+            </div>
+
+            <!-- Skills -->
+            <div class="panel-card mt-16">
+              <div class="panel-head">
+                <h3>Skills</h3>
+                <div class="head-actions">
+                  <button id="btn-ai-skills" class="btn-outline-coral sm">AI: Suggest Skills</button>
+                  <button id="btn-add-skill" class="btn-coral sm">+ Tambah Kategori</button>
+                </div>
+              </div>
+              <div id="skills-editor" class="stack-list"></div>
+            </div>
+
+            <!-- Projects -->
+            <div class="panel-card mt-16">
+              <div class="panel-head">
+                <h3>Proyek di Portofolio</h3>
+                <button id="btn-add-porto-proj" class="btn-coral sm">+ Tambah Proyek</button>
+              </div>
+              <div id="porto-projects-editor" class="stack-list"></div>
+            </div>
+          </div>
+
+          <!-- Inner Tab 3: Preview & Cetak -->
+          <div id="ptab-preview" class="ptab-pane">
+            <div class="preview-toolbar">
+              <button id="btn-print-porto" class="btn-coral">Print / Save PDF</button>
+              <button id="btn-download-pdf" class="btn-outline-coral">Download PDF Otomatis</button>
+              <button id="btn-download-html" class="btn-outline-dark">Download HTML (GitHub Pages)</button>
+              <button id="btn-export-json" class="btn-ghost">Export JSON</button>
+              <label class="btn-ghost file-btn">
+                Import JSON
+                <input id="input-import-json" type="file" accept=".json,application/json" hidden />
+              </label>
+              <button id="btn-publish-jr" class="btn-outline-coral">Publish jsonresume.org</button>
+            </div>
+            <div class="a4-stage">
+              <iframe id="portfolio-iframe" title="Preview Portofolio Government Standard"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="blush-footer">
+        <p>Group 2 Technical Communication — Politeknik Elektronika Negeri Surabaya (PENS) 2026 • PortoMantap</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- MODAL: Course Detail -->
+  <div id="modal-course" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <span id="mc-industry" class="badge-coral"></span>
+        <button class="close-x" data-close-modal="modal-course">&times;</button>
+      </div>
+      <div class="modal-course-hero">
+        <img id="mc-img" src="" alt="" />
+        <div>
+          <h3 id="mc-title"></h3>
+          <p id="mc-org" class="muted-text"></p>
+          <div id="mc-meta" class="tag-list mt-8"></div>
+        </div>
+      </div>
+      <p id="mc-desc" class="modal-desc"></p>
+      <div id="mc-reviews-wrap" class="mt-12">
+        <h4>Review Peserta</h4>
+        <div id="mc-reviews" class="stack-list mt-8"></div>
+      </div>
+      <div class="modal-foot">
+        <div class="head-actions">
+          <button id="mc-btn-save" class="btn-outline-coral">Simpan Kursus</button>
+          <button id="mc-btn-done" class="btn-outline-dark">Tandai Selesai</button>
+        </div>
+        <a id="mc-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-coral">Buka Halaman Kursus &nearr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Project Sem 1-5 -->
+  <div id="modal-project" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="mp-heading">Tambah Proyek Semester</h3>
+        <button class="close-x" data-close-modal="modal-project">&times;</button>
+      </div>
+      <form id="form-project" class="modal-form">
+        <input id="mp-id" type="hidden" />
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label>Nama Proyek *</label>
+            <input id="mp-name" type="text" class="input-field" required placeholder="cth. Smart Greenhouse IoT" />
+          </div>
+          <div class="field-group">
+            <label>Semester (1–5)</label>
+            <select id="mp-sem" class="input-field">
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5" selected>Semester 5</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Mata Kuliah Praktikum</label>
+            <input id="mp-course" type="text" class="input-field" placeholder="cth. Sistem Embedded" />
+          </div>
+          <div class="field-group">
+            <label>Peran Kamu</label>
+            <input id="mp-role" type="text" class="input-field" placeholder="cth. Firmware &amp; API Developer" />
+          </div>
+          <div class="field-group">
+            <label>Mulai (YYYY-MM)</label>
+            <input id="mp-start" type="text" class="input-field" placeholder="2026-08" />
+          </div>
+          <div class="field-group">
+            <label>Selesai (YYYY-MM)</label>
+            <input id="mp-end" type="text" class="input-field" placeholder="2026-11" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Deskripsi Proyek</label>
+          <textarea id="mp-desc" class="input-field" rows="3" placeholder="Jelaskan masalah yang diselesaikan dan hasil proyek..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>Teknologi / Tools (pisahkan koma)</label>
+          <input id="mp-keywords" type="text" class="input-field" placeholder="ESP32, C++, MQTT, React" />
+        </div>
+        <div class="field-group">
+          <label>Highlights / Pencapaian (satu per baris)</label>
+          <textarea id="mp-highlights" class="input-field" rows="3" placeholder="Merancang node sensor dengan akurasi..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>Link Bukti / Repository (GitHub / Demo / Drive)</label>
+          <input id="mp-url" type="url" class="input-field" placeholder="https://github.com/..." />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" data-close-modal="modal-project">Batal</button>
+          <button type="submit" class="btn-coral">Simpan Proyek</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Deadline -->
+  <div id="modal-deadline" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Tambah / Edit Deadline Magang</h3>
+        <button class="close-x" data-close-modal="modal-deadline">&times;</button>
+      </div>
+      <form id="form-deadline" class="modal-form">
+        <input id="md-id" type="hidden" />
+        <div class="field-group">
+          <label>Judul Deadline *</label>
+          <input id="md-title" type="text" class="input-field" required placeholder="cth. Submit Berkas Magang Telkom" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label>Kategori</label>
+            <input id="md-cat" type="text" class="input-field" value="Magang Industri" />
+          </div>
+          <div class="field-group">
+            <label>Tanggal Batas *</label>
+            <input id="md-date" type="date" class="input-field" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Catatan</label>
+          <textarea id="md-notes" class="input-field" rows="2" placeholder="Dokumen yang perlu disiapkan..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" data-close-modal="modal-deadline">Batal</button>
+          <button type="submit" class="btn-coral">Simpan Deadline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Scraper Class Central -->
+  <div id="modal-scraper" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Scrape Kursus Baru (Respects robots.txt)</h3>
+        <button class="close-x" data-close-modal="modal-scraper">&times;</button>
+      </div>
+      <div class="modal-form">
+        <div class="field-group">
+          <label>Scrape 1 Halaman Kursus Class Central (URL)</label>
+          <div class="inline-form">
+            <input id="scrape-single-url" type="url" class="input-field" placeholder="https://www.classcentral.com/course/..." />
+            <button id="btn-scrape-single" class="btn-coral">Ambil URL</button>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="field-group">
+          <label>Atau Ambil Batch dari Koleksi / Subjek</label>
+          <div class="inline-form">
+            <input id="scrape-batch-count" type="number" class="input-field select-xs" value="6" min="1" max="15" />
+            <button id="btn-scrape-batch" class="btn-outline-coral">Mulai Scrape Batch</button>
+          </div>
+        </div>
+        <pre id="scrape-log-box" class="log-console">Siap menjalankan scraper...</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Google Sheets Sync -->
+  <div id="modal-db" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Database Google Sheets</h3>
+        <button class="close-x" data-close-modal="modal-db">&times;</button>
+      </div>
+      <div class="modal-form">
+        <div class="db-status-card">
+          <div><strong>Mode Aktif:</strong> <span id="db-mode-badge" class="badge-coral"></span></div>
+          <div class="mt-4"><strong>Terakhir Sinkron:</strong> <span id="db-last-sync">-</span></div>
+          <p id="db-last-msg" class="muted-text mt-4"></p>
+          <div id="db-counts" class="tag-list mt-8"></div>
+        </div>
+
+        <div class="head-actions">
+          <button id="btn-db-pull" class="btn-outline-coral">Pull dari Google Sheets</button>
+          <button id="btn-db-push" class="btn-coral">Push ke Google Sheets</button>
+          <a id="db-open-sheet" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline-dark">Buka Spreadsheet &nearr;</a>
+        </div>
+
+        <div class="setup-note">
+          <strong>Cara mengaktifkan Write 2-Arah ke Google Sheets (1 menit):</strong>
+          <p>Spreadsheet kamu saat ini bisa langsung dibaca publik &amp; tersimpan aman di cache lokal <code>data/db.json</code>. Untuk menulis otomatis dari web ke tab Spreadsheet, pilih salah satu:</p>
+          <ol>
+            <li><strong>Apps Script (Termudah):</strong> Buka Spreadsheet &rarr; <em>Extensions &rarr; Apps Script</em> &rarr; tempel isi <code>scripts/google_apps_script.gs</code> &rarr; Deploy sebagai Web App (Anyone) &rarr; isi <code>GOOGLE_APPS_SCRIPT_URL</code> di <code>.env</code>.</li>
+            <li><strong>Service Account (gspread):</strong> Simpan key JSON di <code>credentials/service_account.json</code> lalu share Spreadsheet ke email service account.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
