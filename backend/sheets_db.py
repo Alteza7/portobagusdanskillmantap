@@ -199,13 +199,15 @@ class SheetsDB:
 
     def __init__(self, db_path=None):
         self.db_path = db_path or (cfg.DATA_DIR / "db.json")
-        existed = self.db_path.exists()
         self._lock = threading.RLock()
+        self._write_gen = 0
         self.last_sync_at = ""
         self.last_sync_msg = "Belum disinkronkan dalam sesi ini."
         self.db = self._load_or_init()
-        if not existed and self.get_mode() in ("gspread", "apps_script"):
-            threading.Thread(target=self.pull_from_sheets, daemon=True).start()
+        if self.get_mode() in ("gspread", "apps_script"):
+            threading.Thread(
+                target=self.pull_from_sheets, kwargs={"force": False}, daemon=True
+            ).start()
 
     def _load_or_init(self) -> dict:
         if self.db_path.exists():
@@ -236,6 +238,12 @@ class SheetsDB:
         self.db_path.write_text(
             json.dumps(target, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+
+    def _commit_mutation(self):
+        """Simpan lokal, naikkan generasi write, dan trigger push async."""
+        self._write_gen += 1
+        self._save_local()
+        self._trigger_bg_push()
 
     def get_mode(self) -> str:
         if cfg.GOOGLE_SERVICE_ACCOUNT_FILE.exists():
@@ -290,8 +298,7 @@ class SheetsDB:
         with self._lock:
             if industry in cfg.INDUSTRIES:
                 self.db["target_industry"] = industry
-                self._save_local()
-                self._trigger_bg_push()
+                self._commit_mutation()
             return {"target_industry": self.db["target_industry"], "readiness": compute_readiness(self.db)}
 
     # ── Courses ───────────────────────────────────────────────────────────
@@ -306,8 +313,7 @@ class SheetsDB:
             for c in self.db["courses"]:
                 if c.get("slug") == slug:
                     c[field] = (not bool(c.get(field))) if value is None else bool(value)
-                    self._save_local()
-                    self._trigger_bg_push()
+                    self._commit_mutation()
                     return copy.deepcopy(c)
         return None
 
@@ -333,8 +339,7 @@ class SheetsDB:
                     self.db["courses"].insert(0, item)
                     by_slug[slug] = 0
                     added += 1
-            self._save_local()
-            self._trigger_bg_push()
+            self._commit_mutation()
         return added
 
     # ── Projects (Semester 1-5) ───────────────────────────────────────────
@@ -346,8 +351,7 @@ class SheetsDB:
         with self._lock:
             item = self._normalize_project(payload, new_id=True)
             self.db["projects"].insert(0, item)
-            self._save_local()
-            self._trigger_bg_push()
+            self._commit_mutation()
             return copy.deepcopy(item)
 
     def update_project(self, pid: str, payload: dict) -> dict | None:
@@ -356,8 +360,7 @@ class SheetsDB:
                 if p.get("id") == pid:
                     updated = self._normalize_project({**p, **payload}, existing_id=pid)
                     self.db["projects"][idx] = updated
-                    self._save_local()
-                    self._trigger_bg_push()
+                    self._commit_mutation()
                     return copy.deepcopy(updated)
         return None
 
@@ -366,8 +369,7 @@ class SheetsDB:
             before = len(self.db["projects"])
             self.db["projects"] = [p for p in self.db["projects"] if p.get("id") != pid]
             if len(self.db["projects"]) != before:
-                self._save_local()
-                self._trigger_bg_push()
+                self._commit_mutation()
                 return True
         return False
 
@@ -419,8 +421,7 @@ class SheetsDB:
                     "highlights": p.get("highlights", []),
                 })
             self.db["portfolio"]["projects"] = mapped
-            self._save_local()
-            self._trigger_bg_push()
+            self._commit_mutation()
             return copy.deepcopy(self.db["portfolio"])
 
     # ── Deadlines ─────────────────────────────────────────────────────────
@@ -439,8 +440,7 @@ class SheetsDB:
                 "done": bool(payload.get("done", False)),
             }
             self.db["deadlines"].append(item)
-            self._save_local()
-            self._trigger_bg_push()
+            self._commit_mutation()
             return copy.deepcopy(item)
 
     def update_deadline(self, did: str, payload: dict) -> dict | None:
@@ -456,8 +456,7 @@ class SheetsDB:
                         "done": bool(payload.get("done", d.get("done", False))),
                     }
                     self.db["deadlines"][idx] = updated
-                    self._save_local()
-                    self._trigger_bg_push()
+                    self._commit_mutation()
                     return copy.deepcopy(updated)
         return None
 
@@ -466,8 +465,7 @@ class SheetsDB:
             before = len(self.db["deadlines"])
             self.db["deadlines"] = [d for d in self.db["deadlines"] if d.get("id") != did]
             if len(self.db["deadlines"]) != before:
-                self._save_local()
-                self._trigger_bg_push()
+                self._commit_mutation()
                 return True
         return False
 
@@ -485,8 +483,7 @@ class SheetsDB:
                 "done": bool(payload.get("done", False)),
             }
             self.db["checklist"].append(item)
-            self._save_local()
-            self._trigger_bg_push()
+            self._commit_mutation()
             return copy.deepcopy(item)
 
     def update_checklist_item(self, cid: str, payload: dict) -> dict | None:
@@ -500,8 +497,7 @@ class SheetsDB:
                         "done": bool(payload.get("done", c.get("done", False))),
                     }
                     self.db["checklist"][idx] = updated
-                    self._save_local()
-                    self._trigger_bg_push()
+                    self._commit_mutation()
                     return copy.deepcopy(updated)
         return None
 
@@ -510,8 +506,7 @@ class SheetsDB:
             before = len(self.db["checklist"])
             self.db["checklist"] = [c for c in self.db["checklist"] if c.get("id") != cid]
             if len(self.db["checklist"]) != before:
-                self._save_local()
-                self._trigger_bg_push()
+                self._commit_mutation()
                 return True
         return False
 
@@ -527,8 +522,7 @@ class SheetsDB:
                 for k, v in resume.items():
                     base[k] = v
             self.db["portfolio"] = base
-            self._save_local()
-            self._trigger_bg_push()
+            self._commit_mutation()
             return copy.deepcopy(self.db["portfolio"])
 
     # ── Google Sheets Push / Pull ─────────────────────────────────────────
@@ -573,8 +567,11 @@ class SheetsDB:
         )
         return {"ok": False, "mode": mode, "needs_setup": True, "message": self.last_sync_msg}
 
-    def pull_from_sheets(self) -> dict:
+    def pull_from_sheets(self, force: bool = False) -> dict:
         mode = self.get_mode()
+        with self._lock:
+            gen_before = self._write_gen
+
         if mode == "gspread":
             try:
                 import gspread
@@ -585,7 +582,7 @@ class SheetsDB:
                 for tab in self.TABS:
                     if tab in existing:
                         tables[tab] = existing[tab].get_all_records()
-                applied = self._apply_pulled_tables(tables)
+                applied = self._apply_pulled_tables(tables, expected_gen=None if force else gen_before)
                 self.last_sync_at = _now_iso()
                 self.last_sync_msg = f"Pull gspread selesai: {applied}"
                 return {"ok": True, "mode": mode, "message": self.last_sync_msg}
@@ -601,7 +598,7 @@ class SheetsDB:
                 if not resp.ok:
                     raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:200]}")
                 tables = resp.json()
-                applied = self._apply_pulled_tables(tables)
+                applied = self._apply_pulled_tables(tables, expected_gen=None if force else gen_before)
                 self.last_sync_at = _now_iso()
                 self.last_sync_msg = f"Pull Apps Script selesai: {applied}"
                 return {"ok": True, "mode": mode, "message": self.last_sync_msg}
@@ -627,7 +624,7 @@ class SheetsDB:
                 self.last_sync_at = _now_iso()
                 self.last_sync_msg = "Spreadsheet masih kosong (0 baris). Cache lokal tetap dipertahankan."
                 return {"ok": True, "mode": mode, "empty": True, "message": self.last_sync_msg}
-            applied = self._apply_pulled_tables(tables)
+            applied = self._apply_pulled_tables(tables, expected_gen=None if force else gen_before)
             self.last_sync_at = _now_iso()
             self.last_sync_msg = f"Berhasil pull CSV publik: {applied}"
             return {"ok": True, "mode": mode, "message": self.last_sync_msg}
@@ -674,6 +671,21 @@ class SheetsDB:
             }
             for p in snapshot.get("projects", [])
         ]
+        if not project_rows:
+            project_rows = [{
+                "id": "_template",
+                "name": "(Contoh baris panduan - silakan tambah proyek dari web atau isi baris baru di bawah)",
+                "semester": 5,
+                "course_name": "Nama Mata Kuliah",
+                "role": "Peran Kamu",
+                "startDate": "'2026-08" if for_apps_script else "2026-08",
+                "endDate": "'2026-11" if for_apps_script else "2026-11",
+                "description": "Deskripsi singkat proyek",
+                "keywords": '["Python", "IoT"]',
+                "highlights": '["Pencapaian 1"]',
+                "url": "https://github.com/...",
+                "updated_at": _now_iso(),
+            }]
         deadline_rows = [
             {
                 **d,
@@ -682,12 +694,32 @@ class SheetsDB:
             for d in snapshot.get("deadlines", [])
         ]
         checklist_rows = snapshot.get("checklist", [])
+        porto = snapshot.get("portfolio") or {}
+        b = porto.get("basics") or {}
+        loc = b.get("location") or {}
+        skills_summary = ", ".join(
+            f"{s.get('name', '')}: {', '.join(s.get('keywords') or [])}".strip(": ")
+            for s in (porto.get("skills") or [])
+            if s.get("name") or s.get("keywords")
+        )
+        rd = compute_readiness(snapshot)
+        phone_val = b.get("phone", "")
         portfolio_rows = [
             {
                 "key": "main_resume",
+                "nama_lengkap": b.get("name", ""),
+                "bidang_profesional": b.get("label", ""),
+                "email": b.get("email", ""),
+                "telepon": f"'{phone_val}" if (for_apps_script and phone_val) else phone_val,
+                "kota": loc.get("city", ""),
+                "provinsi": loc.get("region", ""),
                 "target_industry": snapshot.get("target_industry", cfg.INDUSTRIES[0]),
-                "resume_json": json.dumps(snapshot.get("portfolio", {}), ensure_ascii=False),
+                "skor_kesiapan_pct": rd.get("overall_pct", 0),
+                "ringkasan_profil": b.get("summary", ""),
+                "ringkasan_skill": skills_summary,
+                "jumlah_proyek_sem1_5": len(snapshot.get("projects") or []),
                 "updated_at": _now_iso(),
+                "resume_json": json.dumps(porto, ensure_ascii=False),
             }
         ]
         return {
@@ -710,9 +742,11 @@ class SheetsDB:
             values = [headers] + [[str(r.get(h, "")) for h in headers] for r in rows]
             ws.update("A1", values)
 
-    def _apply_pulled_tables(self, tables: dict) -> str:
+    def _apply_pulled_tables(self, tables: dict, expected_gen: int | None = None) -> str:
         updated = []
         with self._lock:
+            if expected_gen is not None and self._write_gen != expected_gen:
+                return "dilewati (ada perubahan lokal lebih baru)"
             existing_courses = {c.get("slug"): c for c in self.db.get("courses", []) if c.get("slug")}
 
             if tables.get("courses"):
@@ -752,6 +786,9 @@ class SheetsDB:
             if tables.get("projects"):
                 projs = []
                 for r in tables["projects"]:
+                    rid = str(r.get("id") or "").strip()
+                    if rid.startswith("_"):
+                        continue
                     if not str(r.get("name") or "").strip():
                         continue
                     projs.append(self._normalize_project({
@@ -798,8 +835,24 @@ class SheetsDB:
                 if ti in cfg.INDUSTRIES:
                     self.db["target_industry"] = ti
                 rj = _parse_json_cell(row.get("resume_json"), None)
-                if isinstance(rj, dict):
-                    self.db["portfolio"] = rj
+                porto = rj if isinstance(rj, dict) else copy.deepcopy(cfg.EMPTY_RESUME)
+                basics = porto.setdefault("basics", copy.deepcopy(cfg.EMPTY_RESUME["basics"]))
+                loc = basics.setdefault("location", {"city": "", "countryCode": "ID", "region": ""})
+                if "nama_lengkap" in row and str(row.get("nama_lengkap") or "").strip():
+                    basics["name"] = str(row["nama_lengkap"]).strip()
+                if "bidang_profesional" in row and str(row.get("bidang_profesional") or "").strip():
+                    basics["label"] = str(row["bidang_profesional"]).strip()
+                if "email" in row and str(row.get("email") or "").strip():
+                    basics["email"] = str(row["email"]).strip()
+                if "telepon" in row and str(row.get("telepon") or "").strip():
+                    basics["phone"] = str(row["telepon"]).strip().lstrip("'")
+                if "kota" in row and str(row.get("kota") or "").strip():
+                    loc["city"] = str(row["kota"]).strip()
+                if "provinsi" in row and str(row.get("provinsi") or "").strip():
+                    loc["region"] = str(row["provinsi"]).strip()
+                if "ringkasan_profil" in row and str(row.get("ringkasan_profil") or "").strip():
+                    basics["summary"] = str(row["ringkasan_profil"]).strip()
+                self.db["portfolio"] = porto
                 updated.append("portfolio")
 
             if updated:

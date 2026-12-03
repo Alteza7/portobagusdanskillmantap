@@ -59,6 +59,7 @@ async function api(url, opts = {}) {
    -------------------------------------------------------------------------- */
 function switchView(view) {
   state.view = view;
+  document.body.classList.toggle("subview", view !== "beranda");
   $$(".nav-link").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $$(".view-pane").forEach((p) => p.classList.toggle("active", p.id === `view-${view}`));
   $("#hero-section").classList.toggle("compact", view !== "beranda");
@@ -191,8 +192,8 @@ function renderDbStatus() {
   const st = state.dbStatus;
   if (!st) return;
   const dot = $(".db-dot");
-  dot.classList.toggle("synced", st.writable);
-  $("#db-pill-label").textContent = st.writable ? "Sheets Synced" : "Sheets + Cache";
+  if (dot) dot.classList.toggle("synced", st.writable);
+  $("#db-pill-label").textContent = st.writable ? "Cloud Ready" : "Local Cache";
 
   $("#db-mode-badge").textContent = st.mode;
   $("#db-last-sync").textContent = st.last_sync_at || "Belum disinkronkan";
@@ -270,52 +271,67 @@ function renderIndustrySelectors() {
 }
 
 function renderHomeCarousels() {
-  $("#home-ind-title").textContent = `Rekomendasi: ${state.targetIndustry}`;
-  const indCourses = state.courses
+  $("#home-ind-title").textContent = `Pilihan Skill: ${state.targetIndustry}`;
+  const topCourses = state.courses
     .filter((c) => c.industry === state.targetIndustry)
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
-    .slice(0, 12);
-  $("#carousel-industry").innerHTML = indCourses.map(renderCourseCardHTML).join("");
+    .sort((a, b) => {
+      const aAi = state.aiRecommendedSlugs.includes(a.slug) ? 1 : 0;
+      const bAi = state.aiRecommendedSlugs.includes(b.slug) ? 1 : 0;
+      if (aAi !== bAi) return bAi - aAi;
+      return (b.rating || 0) - (a.rating || 0);
+    })
+    .slice(0, 4);
+  $("#home-skill-grid").innerHTML = topCourses.map(renderCourseCardHTML).join("");
 
-  const freeCourses = state.courses
-    .filter((c) => c.is_free)
-    .sort((a, b) => (b.review_count || 0) - (a.review_count || 0))
-    .slice(0, 12);
-  $("#carousel-free").innerHTML = freeCourses.map(renderCourseCardHTML).join("");
-
-  const projTrack = $("#carousel-projects");
+  // Bento 1: Proyek Sem 1-5 (ringkas)
+  const projBox = $("#home-projects-summary");
   if (!state.projects.length) {
-    projTrack.innerHTML = `
-      <div class="project-card carousel-item">
-        <div>
-          <span class="sem-badge">Belum Ada Proyek</span>
-          <h4 class="mt-8">Kumpulkan Proyek Sem 1–5</h4>
-          <p class="muted-text mt-4">Catat tugas besar dan proyek praktikum dari semester 1 hingga 5 agar langsung siap masuk ke portofolio.</p>
-        </div>
-        <button class="btn-coral" onclick="openProjectModal()">+ Tambah Proyek Pertama</button>
-      </div>
-    `;
+    projBox.innerHTML = `<p class="muted-text">Belum ada proyek tercatat. Simpan proyek praktikum Sem 1–5 agar otomatis siap masuk CV.</p>`;
   } else {
-    projTrack.innerHTML = state.projects.map((p) => renderProjectCardHTML(p, true)).join("");
+    const items = state.projects
+      .slice(0, 2)
+      .map(
+        (p) => `
+      <div class="mini-pill-item">
+        <strong>${esc(p.name)}</strong>
+        <span class="sem-badge">Sem ${esc(p.semester)}</span>
+      </div>`
+      )
+      .join("");
+    projBox.innerHTML = `<p class="muted-text">${state.projects.length} proyek tersimpan.</p>${items}`;
   }
 
-  // Home Deadline & Checklist preview
-  const dls = [...state.deadlines].sort((a, b) => (a.due_date || "").localeCompare(b.due_date || "")).slice(0, 4);
-  $("#home-deadlines-list").innerHTML = dls.map(renderDeadlineRowHTML).join("") || `<p class="muted-text">Belum ada deadline.</p>`;
-
-  const chks = state.checklist.slice(0, 4);
-  $("#home-checklist-preview").innerHTML = chks
-    .map(
-      (c) => `
-    <label class="list-row ${c.done ? "done" : ""}" style="cursor:pointer;">
-      <div style="display:flex;gap:10px;align-items:center;">
-        <input type="checkbox" data-chk-toggle="${esc(c.id)}" ${c.done ? "checked" : ""} />
-        <span class="row-title">${esc(c.title)}</span>
-      </div>
-      <span class="sem-badge">${esc(c.category)}</span>
-    </label>`
-    )
+  // Bento 2: Deadline & Kesiapan (ringkas)
+  const r = state.readiness || { overall_pct: 0, checklist_done: 0, checklist_total: 0 };
+  const nextDls = [...state.deadlines]
+    .filter((d) => !d.done)
+    .sort((a, b) => (a.due_date || "").localeCompare(b.due_date || ""))
+    .slice(0, 2);
+  const dlHtml = nextDls
+    .map((d) => {
+      const days = daysUntil(d.due_date);
+      const cls = days <= 7 ? "urgent" : "";
+      const lbl = days < 0 ? `H+${Math.abs(days)}` : `H-${days}`;
+      return `
+      <div class="mini-pill-item">
+        <strong>${esc(d.title)}</strong>
+        <span class="days-pill ${cls}">${lbl}</span>
+      </div>`;
+    })
     .join("");
+  $("#home-tracker-summary").innerHTML =
+    `<p class="muted-text">Skor ${r.overall_pct}% • Checklist ${r.checklist_done}/${r.checklist_total}</p>` +
+    (dlHtml || `<p class="muted-text">Semua deadline selesai.</p>`);
+
+  // Bento 3: Studio AI Portofolio (ringkas)
+  const porto = state.portfolio || {};
+  const name = ((porto.basics || {}).name || "").trim();
+  const skillCnt = (porto.skills || []).length;
+  const portoProjCnt = (porto.projects || []).length;
+  $("#home-porto-summary").innerHTML = name
+    ? `<p class="muted-text">Profil <strong>${esc(name)}</strong> siap cetak.</p>
+       <div class="mini-pill-item"><strong>Skill &amp; Proyek CV</strong><span class="sem-badge">${skillCnt} skill • ${portoProjCnt} proyek</span></div>`
+    : `<p class="muted-text">Jawab wawancara AI ~3 menit untuk menyusun CV standar profesional siap cetak PDF tanpa mengarang fakta.</p>`;
 }
 
 function renderCatalog() {
@@ -891,8 +907,7 @@ function openDeadlineModal(did = null) {
 /* --------------------------------------------------------------------------
    Event Wiring & Bootstrap
    -------------------------------------------------------------------------- */
-async function loadBootstrap() {
-  const data = await api("/api/bootstrap");
+function applyBootstrapData(data) {
   state.targetIndustry = data.target_industry;
   state.industries = data.industries || [];
   state.courses = data.courses || [];
@@ -912,6 +927,11 @@ async function loadBootstrap() {
   renderProjects();
   renderTracker();
   loadPortfolioToEditor();
+}
+
+async function loadBootstrap() {
+  const data = await api("/api/bootstrap");
+  applyBootstrapData(data);
 }
 
 function bindEvents() {
@@ -1503,6 +1523,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
   try {
     await loadBootstrap();
+    if (state.dbStatus && state.dbStatus.writable) {
+      api("/api/db/pull", { method: "POST", body: JSON.stringify({ force: false }) })
+        .then((res) => {
+          if (res && res.ok && res.bootstrap) {
+            applyBootstrapData(res.bootstrap);
+          }
+        })
+        .catch(() => {});
+    }
   } catch (err) {
     toast(`Gagal memuat data awal: ${err.message}`, "err");
   }

@@ -322,7 +322,7 @@ class PortoHandler(BaseHTTPRequestHandler):
                 })
 
             if path == "/api/db/pull":
-                result = DB.pull_from_sheets()
+                result = DB.pull_from_sheets(force=bool(body.get("force", True)))
                 return self._send_json({**result, "bootstrap": DB.bootstrap()})
 
             if path == "/api/db/push":
